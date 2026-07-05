@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insta Loopers Matrix Pro v6.6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-card: #1a1a1a;
+            --accent: #e1306c;
+            --accent-gradient: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border: #2a2a2a;
+            --success: #10b981;
+            --danger: #dc2743;
+        }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; }
+        .gradient-text { background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .page { display: none; opacity: 0; transition: all 0.4s ease; }
+        .page.active { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; opacity: 1; }
+        .custom-input { background: var(--bg-secondary); border: 2px solid var(--border); border-radius: 12px; padding: 12px 16px; color: white; width: 100%; max-width: 340px; outline: none; }
+        .custom-input:focus { border-color: var(--accent); }
+        .btn-primary { background: var(--accent-gradient); color: white; font-weight: 700; padding: 14px 28px; border-radius: 12px; width: 100%; max-width: 340px; transition: transform 0.2s; }
+        .btn-primary:hover { transform: translateY(-2px); }
+        .btn-secondary { background: #222; border: 1px solid #333; color: #aaa; padding: 10px 20px; border-radius: 10px; width: 100%; max-width: 340px; }
+        .pulse-dot { width: 8px; height: 8px; background: #00ff88; border-radius: 50%; display: inline-block; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.5; } }
+        .terminal-box { font-family: 'Fira Code', monospace; background: #000; border: 1px solid #333; border-radius: 12px; padding: 15px; width: 100%; max-width: 500px; height: 200px; overflow-y: auto; text-align: left; color: #39ff14; font-size: 11px; }
+    </style>
+</head>
+<body>
+
+<div class="fixed top-4 left-4 right-4 flex justify-between items-center z-50 pointer-events-none">
+    <div class="bg-black/80 backdrop-blur border border-[#2a2a2a] px-4 py-1.5 rounded-full text-xs text-gray-400 pointer-events-auto cursor-pointer" onclick="showAdminLogin()">
+        ? Admin Panel
+    </div>
+    <div class="bg-black/80 backdrop-blur border border-[#2a2a2a] px-4 py-1.5 rounded-full text-xs text-gray-400">
+        <span class="pulse-dot"></span> <span id="liveUsers">4,521</span> Online
+    </div>
+</div>
+
+<div id="page1" class="page active">
+    <h1 class="text-3xl font-bold gradient-text mb-2 font-mono">Insta Loopers</h1>
+    <p class="text-xs text-gray-500 mb-6 uppercase tracking-widest">Matrix Engine v6.6</p>
+    
+    <div class="bg-[#141414] border border-[#2a2a2a] rounded-xl p-5 w-full max-w-[340px] mb-4">
+        <label class="flex items-center gap-3 cursor-pointer" onclick="verifyBot()">
+            <input type="checkbox" id="botCheck" class="w-5 h-5 accent-pink-600">
+            <div class="text-left">
+                <div class="text-sm font-semibold">I am not a robot</div>
+                <div class="text-xs text-gray-500">Human verification required</div>
+            </div>
+        </label>
+    </div>
+    <button class="btn-primary" onclick="proceedToLogin()">? Get Started</button>
+</div>
+
+<div id="page2" class="page">
+    <h2 class="text-2xl font-bold mb-4 gradient-text" id="authTitle">Login to Server</h2>
+    
+    <div class="w-full max-w-[340px] space-y-3 mb-4" id="authFieldsContainer"></div>
+    
+    <button class="btn-primary mb-3" id="authMainBtn" onclick="handleAuth()">Sign In</button>
+    <button class="text-xs text-pink-500 font-medium" id="authToggleBtn" onclick="toggleAuthMode()">Don't have an account? Create One</button>
+</div>
+
+<div id="page3" class="page">
+    <h2 class="text-xl font-bold mb-4">Select Node Tunnel</h2>
+    <div class="w-full max-w-[340px] space-y-2" id="serverContainer"></div>
+    <button class="btn-primary mt-4" onclick="connectToServer()">Connect Tunnel ¡ú</button>
+</div>
+
+<div id="page4" class="page !justify-start pt-16 w-full max-w-4xl mx-auto">
+    <div class="bg-[#141414] border border-[#2a2a2a] rounded-2xl p-5 w-full max-w-[360px] mx-auto text-center mb-6">
+        <div class="text-xs text-gray-400">Welcome, <span id="dashUser" class="text-pink-500 font-bold font-mono">User</span></div>
+        <div class="text-3xl font-bold text-yellow-400 my-2">? <span id="dashCoins">0</span></div>
+        <p class="text-[11px] text-gray-500">Status: <span class="text-green-400 font-medium" id="dashStatus">Active</span></p>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-2 mb-6 max-w-xl mx-auto px-4">
+        <button class="px-3 py-1.5 bg-pink-600 rounded-lg text-xs font-semibold" onclick="switchTab('tab-earn')">Earn Coins</button>
+        <button class="px-3 py-1.5 bg-zinc-800 rounded-lg text-xs" onclick="switchTab('tab-logs')">System Logs</button>
+        <button class="px-3 py-1.5 bg-zinc-800 rounded-lg text-xs" onclick="switchTab('tab-leader')">Leaderboard</button>
+        <button class="px-3 py-1.5 bg-zinc-800 rounded-lg text-xs" onclick="switchTab('tab-status')">Server Status</button>
+        <button class="px-3 py-1.5 bg-zinc-800 rounded-lg text-xs" onclick="switchTab('tab-tx')">Transactions</button>
+        <button class="px-3 py-1.5 bg-zinc-800 rounded-lg text-xs" onclick="switchTab('tab-support')">Support</button>
+    </div>
+
+    <div id="tab-earn" class="tab-content w-full max-w-[360px] mx-auto space-y-4">
+        <div class="bg-[#141414] border border-[#2a2a2a] rounded-xl p-4 text-center">
+            <h3 class="text-sm font-bold mb-3 text-left">? Auto Mining Engine</h3>
+            <button id="earnBtn" class="btn-primary bg-gradient-to-r from-green-500 to-emerald-600" onclick="toggleEarningLoop()">?? Start Mining (5s)</button>
+            <div id="earnStatusText" class="text-xs text-gray-400 mt-2 hidden">Mining active... adding 4 coins every 5 seconds.</div>
+        </div>
+        
+        <div class="bg-[#141414] border border-[#2a2a2a] rounded-xl p-4 space-y-3">
+            <div class="flex justify-between items-center">
+                <span class="text-sm font-bold">? 100 Followers Package</span>
+                <span class="text-xs bg-yellow-500/20 text-yellow-400 px-2 py-0.5 rounded">400 ?</span>
+            </div>
+            <div>
+                <label class="block text-[10px] text-zinc-500 uppercase mb-1">Target Instagram Username</label>
+                <input type="text" id="targetIGField" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-pink-500 font-mono" placeholder="e.g. Cristiano">
+            </div>
+            <button id="buyBtn" class="w-full py-3 bg-zinc-700 text-gray-400 font-bold rounded-xl text-xs uppercase tracking-wider cursor-not-allowed" disabled onclick="processFollowerOrder()">Deploy Follower Injector</button>
+        </div>
+    </div>
+
+    <div id="tab-logs" class="tab-content w-full max-w-[400px] mx-auto hidden">
+        <h3 class="text-sm font-bold mb-2 text-gray-400">? Chronological System Events</h3>
+        <div id="logContainer" class="bg-black p-3 border border-zinc-800 rounded-xl h-48 overflow-y-auto font-mono text-[10px] text-gray-400 space-y-1"></div>
+    </div>
+    <div id="tab-leader" class="tab-content w-full max-w-[360px] mx-auto hidden">
+        <h3 class="text-sm font-bold mb-3 text-yellow-400">? Top Performers Matrix</h3>
+        <div id="leaderContainer" class="bg-[#141414] border border-[#2a2a2a] rounded-xl divide-y divide-zinc-800"></div>
+    </div>
+    <div id="tab-status" class="tab-content w-full max-w-[360px] mx-auto hidden">
+        <h3 class="text-sm font-bold mb-3">?? Network Infrastructure Status</h3>
+        <div id="statusContainer" class="space-y-2"></div>
+    </div>
+    <div id="tab-tx" class="tab-content w-full max-w-[360px] mx-auto hidden">
+        <h3 class="text-sm font-bold mb-3 text-pink-500">? Your Order History</h3>
+        <div id="txContainer" class="space-y-2 text-xs"></div>
+    </div>
+    <div id="tab-support" class="tab-content w-full max-w-[360px] mx-auto hidden bg-[#141414] border border-[#2a2a2a] rounded-xl p-4">
+        <h3 class="text-sm font-bold mb-2">? Support Center</h3>
+        <button class="w-full py-2.5 bg-green-600 font-semibold rounded-lg text-xs" onclick="window.open('https://wa.me/9747239643')">WhatsApp Help Desk</button>
+    </div>
+</div>
+
+<div id="page5" class="page">
+    <h2 class="text-lg font-bold mb-3">Matrix Terminal Core</h2>
+    <div class="terminal-box mb-4" id="consoleLogs"></div>
+    <button id="finishTerminalBtn" class="btn-primary hidden" onclick="completeTerminalSeq()">Finalize Node Tunnel</button>
+</div>
+
+<div id="page6" class="page text-center">
+    <div class="w-16 h-16 bg-green-500/20 border border-green-500 rounded-full flex items-center justify-center text-green-400 text-2xl mb-4 mx-auto">?</div>
+    <h2 class="text-2xl font-bold text-green-400 mb-2">Queue Injection Confirmed</h2>
+    <p class="text-xs text-gray-400 max-w-xs mb-6">Your followers are routed via enterprise proxies. Delivery finishes in 24-48 hours.</p>
+    <button class="btn-secondary" onclick="showPage(4)">Back to Hub</button>
+</div>
+
+<div id="adminLoginModal" class="fixed inset-0 bg-black/95 z-[1000] hidden flex flex-col items-center justify-center p-4">
+    <div class="bg-[#141414] border border-[#2a2a2a] p-6 rounded-2xl w-full max-w-[320px] text-center">
+        <h3 class="text-lg font-bold mb-4">Enter Master Access Key</h3>
+        <input type="password" id="adminPass" class="custom-input text-center mb-4 tracking-widest" placeholder="PASSWORD">
+        <div class="flex gap-2">
+            <button class="w-1/2 py-2 bg-zinc-800 rounded-lg text-xs" onclick="closeAdminLogin()">Cancel</button>
+            <button class="w-1/2 py-2 bg-pink-600 rounded-lg text-xs font-bold" onclick="verifyAdminKey()">Unlock</button>
+        </div>
+    </div>
+</div>
+
+<div id="adminPanel" class="fixed inset-0 bg-zinc-950 z-[2000] hidden overflow-y-auto p-4 font-sans">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center border-b border-zinc-800 pb-4 mb-6">
+            <h1 class="text-xl font-bold gradient-text">?? Network Master Dashboard</h1>
+            <button class="px-4 py-1.5 bg-red-600 text-white rounded-lg text-xs font-medium" onclick="closeAdminPanel()">Exit Admin</button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+            <div class="bg-[#141414] border border-zinc-800 p-3 rounded-xl text-center cursor-pointer hover:bg-zinc-900" onclick="showGlobalOrdersList()">
+                <div class="text-xl font-bold text-blue-400" id="admTotalUsers">0</div>
+                <div class="text-[10px] text-gray-500 uppercase">Total Accounts</div>
+            </div>
+            <div class="bg-[#141414] border border-zinc-800 p-3 rounded-xl text-center cursor-pointer hover:bg-zinc-900" onclick="showGlobalOrdersList()">
+                <div class="text-xl font-bold text-red-500" id="admBannedUsers">0</div>
+                <div class="text-[10px] text-gray-500 uppercase">Restrictions</div>
+            </div>
+            <div class="bg-[#141414] border border-zinc-800 p-3 rounded-xl text-center cursor-pointer hover:bg-zinc-900" onclick="showGlobalOrdersList()">
+                <div class="text-xl font-bold text-green-400" id="admTotalCoins">0</div>
+                <div class="text-[10px] text-gray-500 uppercase">Circulating Coins</div>
+            </div>
+            <div class="bg-[#141414] border-2 border-pink-600 p-3 rounded-xl text-center cursor-pointer hover:bg-zinc-900 shadow-lg shadow-pink-500/10" onclick="showGlobalOrdersList()">
+                <div class="text-xl font-bold text-yellow-400 animate-pulse" id="admTotalOrders">0</div>
+                <div class="text-[10px] text-pink-500 font-bold uppercase">? Total Orders (Click)</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="md:col-span-1">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">User Registries</h3>
+                <div id="admUserList" class="space-y-1.5 max-h-96 overflow-y-auto"></div>
+            </div>
+
+            <div class="md:col-span-2 space-y-4">
+                <div id="admControlBox" class="bg-[#141414] border border-zinc-800 rounded-xl p-4 hidden space-y-4">
+                    <h3 id="admRightBoxTitle" class="text-sm font-bold text-pink-500 border-b border-zinc-800 pb-2">Profile Matrix Control Card</h3>
+                    
+                    <div id="admUserInfoFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div><span class="text-gray-500 block">Name:</span><span id="admTargetName" class="font-bold text-white">-</span></div>
+                        <div><span class="text-gray-500 block">Email Identifier:</span><span id="admTargetEmail" class="font-bold text-white font-mono">-</span></div>
+                    </div>
+
+                    <div id="admInputsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] text-gray-500 uppercase mb-1">Set Coin Balance</label>
+                            <input type="number" id="admCoinInput" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-gray-500 uppercase mb-1">Update Password String</label>
+                            <input type="text" id="admPassInput" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-white font-mono">
+                        </div>
+                    </div>
+
+                    <div id="admActionButtons" class="flex flex-wrap gap-2 pt-2 border-t border-zinc-800">
+                        <button class="px-3 py-1.5 bg-blue-600 rounded text-xs font-medium" onclick="saveAdminEdits()">Save Edits</button>
+                        <button id="admBanBtn" class="px-3 py-1.5 bg-red-600 rounded text-xs font-medium" onclick="toggleAdminBan()">Ban Status</button>
+                    </div>
+
+                    <div class="pt-3 border-t border-zinc-800">
+                        <h4 id="admListLabel" class="text-xs font-bold text-yellow-400 uppercase tracking-wide mb-2">Target Follower Order Records</h4>
+                        <div id="admTargetOrdersList" class="space-y-1 text-[11px] font-mono text-gray-400 max-h-64 overflow-y-auto bg-black/40 p-2 rounded-lg"></div>
+                    </div>
+                </div>
+
+                <div class="bg-[#141414] border border-zinc-800 rounded-xl p-4">
+                    <h3 class="text-xs font-bold text-gray-400 uppercase mb-2">Global Platform Flush</h3>
+                    <button class="px-4 py-2 bg-zinc-800 text-red-400 rounded-lg text-xs w-full text-left font-mono border border-red-900/30" onclick="resetDatabaseMaster()">?? Wipe Platform Storage Core</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentUser = null;
+let isVerified = false;
+let selectedServer = null;
+let earnInterval = null;
+let selectedAdminUser = null;
+let currentTargetIGInput = "";
+
+const servers = [
+    { id: 1, name: 'proxy-5v.normal1-2', location: 'US East', ping: '24ms', load: 32 },
+    { id: 2, name: 'pixel.pro7-4', location: 'EU Central', ping: '12ms', load: 18 },
+    { id: 3, name: 'asia-node.mumbai-9', location: 'Asia Pacific', ping: '8ms', load: 45 },
+    { id: 4, name: 'insta loopers official v5.7', location: 'Official Premium', ping: '5ms', load: 25 },
+    { id: 5, name: 'benex v.2.8', location: 'Turbo Cluster', ping: '3ms', load: 15 }
+];
+
+function pushSystemEvent(text) {
+    let logs = JSON.parse(localStorage.getItem('il_sys_logs') || '[]');
+    logs.unshift(`[${new Date().toLocaleTimeString()}] ${text}`);
+    if(logs.length > 50) logs.pop();
+    localStorage.setItem('il_sys_logs', JSON.stringify(logs));
+}
+
+function fetchDB() { return JSON.parse(localStorage.getItem('il_user_db') || '[]'); }
+function commitDB(data) { localStorage.setItem('il_user_db', JSON.stringify(data)); }
+
+function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page' + id).classList.add('active');
+}
+
+function verifyBot() { isVerified = document.getElementById('botCheck').checked; }
+
+function proceedToLogin() {
+    if(!isVerified) { alert('Check the anti-bot verification box first.'); return; }
+    renderAuthFields();
+    showPage(2);
+}
+
+let isLoginMode = true;
+
+function renderAuthFields() {
+    const container = document.getElementById('authFieldsContainer');
+    if (isLoginMode) {
+        container.innerHTML = `
+            <input type="email" id="authEmail" class="custom-input font-mono" placeholder="Email Address">
+            <input type="password" id="authPassword" class="custom-input" placeholder="Password">
+        `;
+    } else {
+        container.innerHTML = `
+            <input type="text" id="authName" class="custom-input" placeholder="Full Name">
+            <input type="email" id="authEmail" class="custom-input font-mono" placeholder="Email Address">
+            <input type="password" id="authPassword" class="custom-input" placeholder="Password">
+            <input type="password" id="authConfirmPassword" class="custom-input" placeholder="Confirm Password">
+        `;
+    }
+}
+
+function toggleAuthMode() {
+    isLoginMode = !isLoginMode;
+    document.getElementById('authTitle').textContent = isLoginMode ? "Login to Server" : "Create Network Profile";
+    document.getElementById('authMainBtn').textContent = isLoginMode ? "Sign In" : "Register Account";
+    document.getElementById('authToggleBtn').textContent = isLoginMode ? "Don't have an account? Create One" : "Already registered? Login Here";
+    renderAuthFields();
+}
+
+function handleAuth() {
+    const emailInp = document.getElementById('authEmail').value.trim();
+    const passInp = document.getElementById('authPassword').value.trim();
+    
+    if(!emailInp || !passInp) { alert('Fill in credentials.'); return; }
+
+    let db = fetchDB();
+    let index = db.findIndex(u => u.email && u.email.toLowerCase() === emailInp.toLowerCase());
+
+    if(isLoginMode) {
+        if(index === -1) { alert('Account profile matching this email address is not found. Please Sign Up.'); return; }
+        if(db[index].password !== passInp) { alert('Invalid security login password.'); return; }
+        if(db[index].banned) { alert('This profile has been locked by network security nodes.'); return; }
+        currentUser = db[index].email;
+    } else {
+        const nameInp = document.getElementById('authName').value.trim();
+        const confPassInp = document.getElementById('authConfirmPassword').value.trim();
+        
+        if(!nameInp || !confPassInp) { alert('Please enter all parameters.'); return; }
+        if(passInp !== confPassInp) { alert('Passwords strings mismatch.'); return; }
+        if(index !== -1) { alert('This email is already registered inside our cluster node.'); return; }
+        
+        let newUser = { name: nameInp, email: emailInp, password: passInp, coins: 0, banned: false, transactions: [] };
+        db.push(newUser); commitDB(db);
+        currentUser = emailInp;
+        pushSystemEvent(`New deployment account registered: ${nameInp} (${emailInp})`);
+    }
+    buildServerGrid();
+    showPage(3);
+}
+
+function buildServerGrid() {
+    const container = document.getElementById('serverContainer');
+    container.innerHTML = servers.map(s => `
+        <div class="bg-[#141414] border border-zinc-800 p-3 rounded-xl cursor-pointer flex justify-between items-center hover:border-pink-500 transition" id="srv-node-${s.id}" onclick="pickServerNode(${s.id})">
+            <div class="text-left">
+                <div class="text-xs font-bold font-mono text-zinc-300">${s.name}</div>
+                <div class="text-[10px] text-gray-500">${s.location} ? Ping: ${s.ping}</div>
+            </div>
+            <div class="w-12 bg-zinc-900 border border-zinc-800 rounded p-1 text-center">
+                <div class="text-[8px] text-zinc-500 uppercase">Load</div>
+                <div class="text-xs font-bold text-blue-400">${s.load}%</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function pickServerNode(id) {
+    selectedServer = servers.find(s => s.id === id);
+    document.querySelectorAll('[id^="srv-node-"]').forEach(el => el.classList.remove('border-pink-500', 'bg-pink-900/10'));
+    document.getElementById(`srv-node-${id}`).classList.add('border-pink-500', 'bg-pink-900/10');
+}
+
+function connectToServer() {
+    if(!selectedServer) { alert('Select a proxy server node tunnel first.'); return; }
+    pushSystemEvent(`User logged in securely via proxy [${selectedServer.name}]`);
+    initHubDashboard();
+    showPage(4);
+}
+
+function initHubDashboard() {
+    if (!currentUser) return;
+    let db = fetchDB();
+    let user = db.find(u => u.email && u.email.toLowerCase() === currentUser.toLowerCase());
+    if(!user) return;
+
+    document.getElementById('dashUser').textContent = `${user.name} (${user.email})`;
+    document.getElementById('dashCoins').textContent = user.coins;
+    document.getElementById('dashStatus').textContent = user.banned ? 'Restricted' : 'Active';
+
+    const buyBtn = document.getElementById('buyBtn');
+    if(user.coins >= 400) {
+        buyBtn.disabled = false; buyBtn.className = "w-full py-3 bg-gradient-to-r from-yellow-500 to-amber-600 text-black font-extrabold rounded-xl text-xs uppercase tracking-wider cursor-pointer";
+    } else {
+        buyBtn.disabled = true; buyBtn.className = "w-full py-3 bg-zinc-700 text-gray-400 font-bold rounded-xl text-xs uppercase tracking-wider cursor-not-allowed";
+    }
+    renderTabsData();
+}
+
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+    document.getElementById(tabId).classList.remove('hidden');
+}
+
+function renderTabsData() {
+    const logContainer = document.getElementById('logContainer');
+    let logs = JSON.parse(localStorage.getItem('il_sys_logs') || '[]');
+    logContainer.innerHTML = logs.map(l => `<div>${l}</div>`).join('');
+
+    let db = fetchDB();
+    db.sort((a,b) => b.coins - a.coins);
+    document.getElementById('leaderContainer').innerHTML = db.map((u, i) => `
+        <div class="flex justify-between items-center p-2.5 text-xs">
+            <span class="text-zinc-500 font-mono">#0${i+1} <span class="text-zinc-300 font-sans ml-2">${u.name}</span></span>
+            <span class="font-bold text-yellow-500">${u.coins} ?</span>
+        </div>
+    `).join('');
+
+    document.getElementById('statusContainer').innerHTML = servers.map(s => `
+        <div class="bg-zinc-900/60 p-2 border border-zinc-800 rounded-lg flex justify-between items-center text-xs font-mono">
+            <span class="text-zinc-400">${s.name}</span>
+            <span class="text-green-400">ONLINE (${s.load + Math.floor(Math.random()*4)-2}%)</span>
+        </div>
+    `).join('');
+
+    if (currentUser) {
+        let curObj = db.find(u => u.email && u.email.toLowerCase() === currentUser.toLowerCase());
+        const txBox = document.getElementById('txContainer');
+        if(curObj && curObj.transactions && curObj.transactions.length) {
+            txBox.innerHTML = curObj.transactions.map(t => `
+                <div class="bg-zinc-900 p-2.5 border border-zinc-800 rounded-lg flex justify-between">
+                    <div>Target ID: <span class="text-pink-500 font-mono">@${t.target}</span><div class="text-[9px] text-gray-500">${t.date}</div></div>
+                    <div class="text-green-400 font-bold">${t.status}</div>
+                </div>
+            `).join('');
+        } else {
+            txBox.innerHTML = `<div class="text-center text-gray-500 py-4">No transactions configured yet.</div>`;
+        }
+    }
+}
+
+function toggleEarningLoop() {
+    const btn = document.getElementById('earnBtn');
+    const statusTxt = document.getElementById('earnStatusText');
+    if(earnInterval) {
+        clearInterval(earnInterval); earnInterval = null;
+        btn.textContent = "?? Start Mining (5s)"; btn.className = "btn-primary bg-gradient-to-r from-green-500 to-emerald-600";
+        statusTxt.classList.add('hidden');
+    } else {
+        if (!currentUser) return;
+        statusTxt.classList.remove('hidden');
+        btn.textContent = "?? Stop Mining Loop"; btn.className = "btn-primary bg-red-600";
+        earnInterval = setInterval(() => {
+            let db = fetchDB();
+            let idx = db.findIndex(u => u.email && u.email.toLowerCase() === currentUser.toLowerCase());
+            if(idx !== -1) {
+                db[idx].coins += 4; commitDB(db);
+                initHubDashboard();
+            }
+        }, 5000);
+    }
+}
+
+function processFollowerOrder() {
+    const targetField = document.getElementById('targetIGField').value.trim();
+    if(!targetField) { alert('Please enter the target Instagram username identifier.'); return; }
+    
+    let db = fetchDB();
+    let idx = db.findIndex(u => u.email && u.email.toLowerCase() === currentUser.toLowerCase());
+    if(idx === -1 || db[idx].coins < 400) return;
+    
+    db[idx].coins -= 400;
+    commitDB(db);
+    currentTargetIGInput = targetField;
+
+    if(earnInterval) toggleEarningLoop(); 
+    showPage(5);
+    executeTerminalSimulation();
+}
+
+function executeTerminalSimulation() {
+    const box = document.getElementById('consoleLogs');
+    box.innerHTML = '';
+    const consoleLines = [
+        `[INIT] Booting Maximus Terminal Engine...`,
+        `[TUNNEL] Multiplexing proxy nodes over ${selectedServer?.name || 'Default Proxy'}...`,
+        `[TARGET] Lock profile configuration parameters verified: @${currentTargetIGInput}`,
+        `[PAYLOAD] Generating 100 cryptographic delivery blocks...`,
+        `[INJECT] Transporting blocks directly into node servers...`,
+        `[STATUS] Execution cycle finished.`
+    ];
+
+    let i = 0;
+    let clock = setInterval(() => {
+        if(i < consoleLines.length) {
+            let line = document.createElement('div');
+            line.textContent = `> ${consoleLines[i]}`;
+            box.appendChild(line); box.scrollTop = box.scrollHeight; i++;
+        } else {
+            clearInterval(clock);
+            document.getElementById('finishTerminalBtn').classList.remove('hidden');
+        }
+    }, 900);
+}
+
+function completeTerminalSeq() {
+    let db = fetchDB();
+    let idx = db.findIndex(u => u.email && u.email.toLowerCase() === currentUser.toLowerCase());
+    if(idx !== -1) {
+        let order = { target: currentTargetIGInput, date: new Date().toLocaleString(), status: 'Processing' };
+        if(!db[idx].transactions) db[idx].transactions = [];
+        db[idx].transactions.unshift(order); commitDB(db);
+        pushSystemEvent(`User ${db[idx].name} ordered 100 followers for target profile ID: @${currentTargetIGInput}`);
+    }
+    document.getElementById('finishTerminalBtn').classList.add('hidden');
+    document.getElementById('targetIGField').value = "";
+    initHubDashboard();
+    showPage(4);
+}
+
+// ADMINISTRATIVE INFRASTRUCTURE MODULES
+function showAdminLogin() { document.getElementById('adminLoginModal').classList.remove('hidden'); }
+function closeAdminLogin() { document.getElementById('adminLoginModal').classList.add('hidden'); document.getElementById('adminPass').value=''; }
+
+function verifyAdminKey() {
+    if(document.getElementById('adminPass').value === 'code') {
+        closeAdminLogin(); document.getElementById('adminPanel').classList.remove('hidden'); loadAdminWorkspace();
+    } else { alert('Incorrect system decrypt code.'); }
+}
+
+function closeAdminPanel() { document.getElementById('adminPanel').classList.add('hidden'); initHubDashboard(); }
+
+function loadAdminWorkspace() {
+    let db = fetchDB();
+    document.getElementById('admTotalUsers').textContent = db.length;
+    document.getElementById('admBannedUsers').textContent = db.filter(u => u.banned).length;
+    document.getElementById('admTotalCoins').textContent = db.reduce((acc, u) => acc + (u.coins || 0), 0);
+    
+    let orderCount = 0;
+    db.forEach(u => { if(u.transactions) orderCount += u.transactions.length; });
+    document.getElementById('admTotalOrders').textContent = orderCount;
+
+    const listContainer = document.getElementById('admUserList');
+    if(!db.length) { listContainer.innerHTML = `<div class="text-zinc-600 text-xs text-center py-4">No profiles.</div>`; return; }
+    
+    listContainer.innerHTML = db.map(u => `
+        <div class="bg-zinc-900 border border-zinc-800 p-2.5 rounded-lg cursor-pointer hover:border-zinc-500 flex justify-between items-center text-xs ${selectedAdminUser === u.email ? 'border-pink-600 bg-pink-950/10' : ''}" onclick="selectAdminUserTarget('${u.email}')">
+            <div>
+                <div class="font-bold text-zinc-300">${u.name}</div>
+                <div class="text-[10px] text-zinc-500 font-mono">${u.email}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function selectAdminUserTarget(email) {
+    selectedAdminUser = email;
+    loadAdminWorkspace();
+    
+    let db = fetchDB();
+    let user = db.find(u => u.email && u.email.toLowerCase() === email.toLowerCase());
+    if(!user) return;
+
+    // UI layouts reset to user control mode
+    document.getElementById('admControlBox').classList.remove('hidden');
+    document.getElementById('admRightBoxTitle').textContent = "Profile Matrix Control Card";
+    document.getElementById('admUserInfoFields').classList.remove('hidden');
+    document.getElementById('admInputsGrid').classList.remove('hidden');
+    document.getElementById('admActionButtons').classList.remove('hidden');
+    document.getElementById('admListLabel').textContent = "Target Follower Order Records";
+
+    document.getElementById('admTargetName').textContent = user.name;
+    document.getElementById('admTargetEmail').textContent = user.email;
+    document.getElementById('admCoinInput').value = user.coins;
+    document.getElementById('admPassInput').value = user.password;
+    
+    const banBtn = document.getElementById('admBanBtn');
+    banBtn.textContent = user.banned ? "Unban Profile Index" : "Apply Core Ban Block";
+    banBtn.className = user.banned ? "px-3 py-1.5 bg-green-600 rounded text-xs font-medium" : "px-3 py-1.5 bg-red-600 rounded text-xs font-medium";
+
+    const orderLogContainer = document.getElementById('admTargetOrdersList');
+    if(user.transactions && user.transactions.length) {
+        orderLogContainer.innerHTML = user.transactions.map((t, index) => `
+            <div class="border-b border-zinc-800/80 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <span>? Target: <strong class="text-white">@${t.target}</strong></span>
+                    <span class="text-zinc-500 text-[10px] ml-2">[${t.date.split(',')[0]}]</span>
+                </div>
+                <div class="flex gap-2">
+                    <button class="px-2 py-0.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded text-[10px] font-medium" onclick="copyToClipboard('${t.target}')">? Copy</button>
+                    <button class="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-medium" onclick="acceptAndRemoveOrder('${email}', ${index})">? Accept</button>
+                </div>
+            </div>
+        `).join('');
+    } else {
+        orderLogContainer.innerHTML = `<div class="text-zinc-600 text-[10px]">No injection targets compiled by this account profile.</div>`;
+    }
+}
+
+// NEW FUNCTION: Total Orders click triggers this view
+function showGlobalOrdersList() {
+    selectedAdminUser = null;
+    loadAdminWorkspace();
+    
+    document.getElementById('admControlBox').classList.remove('hidden');
+    document.getElementById('admRightBoxTitle').textContent = "? GLOBAL ORDER PIPELINE TERMINAL";
+    document.getElementById('admUserInfoFields').classList.add('hidden');
+    document.getElementById('admInputsGrid').classList.add('hidden');
+    document.getElementById('admActionButtons').classList.add('hidden');
+    document.getElementById('admListLabel').textContent = "ALL USER SUBMITTED INSTAGRAM INJECTIONS";
+
+    let db = fetchDB();
+    const orderLogContainer = document.getElementById('admTargetOrdersList');
+    let compiledHTML = "";
+
+    db.forEach(user => {
+        if (user.transactions && user.transactions.length) {
+            user.transactions.forEach((t, index) => {
+                compiledHTML += `
+                    <div class="border-b border-zinc-800/80 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-zinc-900/40 p-2 rounded mb-1">
+                        <div>
+                            <div class="text-[10px] text-pink-500 font-bold">Buyer: ${user.name} (${user.email})</div>
+                            <div class="mt-0.5">? Target: <strong class="text-white text-xs">@${t.target}</strong> <span class="text-zinc-500 text-[9px] ml-1">[${t.date.split(',')[0]}]</span></div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="px-2 py-0.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded text-[10px] font-medium" onclick="copyToClipboard('${t.target}')">? Copy</button>
+                            <button class="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-medium" onclick="acceptAndRemoveOrder('${user.email}', ${index}, true)">? Accept</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+    });
+
+    if(compiledHTML !== "") {
+        orderLogContainer.innerHTML = compiledHTML;
+    } else {
+        orderLogContainer.innerHTML = `<div class="text-zinc-600 text-xs text-center py-4">No active follower orders inside global queue.</div>`;
+    }
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Target ID copied to clipboard: @' + text);
+    }).catch(err => {
+        alert('Could not copy text: ', err);
+    });
+}
+
+function acceptAndRemoveOrder(email, orderIndex, isGlobalView = false) {
+    if(confirm("Do you want to accept and remove this order?")) {
+        let db = fetchDB();
+        let idx = db.findIndex(u => u.email && u.email.toLowerCase() === email.toLowerCase());
+        
+        if(idx !== -1 && db[idx].transactions) {
+            db[idx].transactions.splice(orderIndex, 1);
+            commitDB(db);
+            pushSystemEvent(`Admin accepted & cleared order for user: ${email}`);
+            
+            if(isGlobalView) {
+                showGlobalOrdersList();
+            } else {
+                selectAdminUserTarget(email);
+            }
+        }
+    }
+}
+
+function saveAdminEdits() {
+    if(!selectedAdminUser) return;
+    let db = fetchDB();
+    let idx = db.findIndex(u => u.email && u.email.toLowerCase() === selectedAdminUser.toLowerCase());
+    if(idx === -1) return;
+
+    db[idx].coins = parseInt(document.getElementById('admCoinInput').value) || 0;
+    db[idx].password = document.getElementById('admPassInput').value.trim();
+    
+    commitDB(db); alert('Database adjustments saved securely.');
+    loadAdminWorkspace();
+    selectAdminUserTarget(selectedAdminUser);
+}
+
+function toggleAdminBan() {
+    if(!selectedAdminUser) return;
+    let db = fetchDB();
+    let idx = db.findIndex(u => u.email && u.email.toLowerCase() === selectedAdminUser.toLowerCase());
+    if(idx === -1) return;
+
+    db[idx].banned = !db[idx].banned;
+    commitDB(db);
+    pushSystemEvent(`Admin shift ban status for ${db[idx].email} to [${db[idx].banned}]`);
+    selectAdminUserTarget(selectedAdminUser);
+    loadAdminWorkspace();
+}
+
+function resetDatabaseMaster() {
+    if(confirm('Acknowledge wipeout request? All registered records will be wiped out completely.')) {
+        localStorage.removeItem('il_user_db');
+        localStorage.removeItem('il_sys_logs');
+        alert('All storage cores reset to state defaults.');
+        location.reload();
+    }
+}
+
+setInterval(() => {
+    document.getElementById('liveUsers').textContent = (4000 + Math.floor(Math.random()*600)).toLocaleString();
+}, 4000);
+</script>
+</body>
+</html>
+
